@@ -9,10 +9,11 @@
     "lint": "eslint . && prettier --check . && pnpm boundaries",
     "boundaries": "depcruise --config .dependency-cruiser.cjs apps packages",
     "typecheck": "turbo run typecheck",
-    "test": "node --test tests/*.test.cjs && turbo run test",
+    "test": "node --test tests/*.test.cjs && turbo run test && pnpm test:db",
     "format": "prettier --write .",
     "db:roles": "node infra/roles.mjs",
-    "db:migrate": "pnpm --filter @uttorai/shared build && pnpm --filter @uttorai/api db:migrate"
+    "db:migrate": "pnpm --filter @uttorai/shared build && pnpm --filter @uttorai/api db:migrate",
+    "test:db": "turbo run build --filter=@uttorai/api && pnpm --filter @uttorai/api test:db"
   },
   "devDependencies": {
     "turbo": "2",

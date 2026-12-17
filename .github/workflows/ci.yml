@@ -16,9 +16,11 @@ jobs:
       - run: pnpm env:init
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: docker compose up -d --wait --wait-timeout 120
+      - run: pnpm db:migrate
       - run: pnpm test
       - run: pnpm build
-      - run: docker compose up -d --wait --wait-timeout 120
+
       - name: Check API readiness and worker connection
         run: |
           node apps/api/dist/main.js &

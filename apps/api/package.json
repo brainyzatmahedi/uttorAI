@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
     "dev": "tsx watch src/main.ts",
     "test": "vitest run",
-    "db:migrate": "tsx src/db/migrate.ts"
+    "db:migrate": "tsx src/db/migrate.ts",
+    "test:db": "tsx test/run-db.ts"
   },
   "dependencies": {
     "@nestjs/common": "11",
