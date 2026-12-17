@@ -5,6 +5,22 @@ export default [
   },
   ...ts.configs.recommended.map((rule) => ({
     ...rule,
-    files: ['**/*.{ts,tsx}'],
+    files: ['**/*.{ts,tsx,mts,cts}'],
   })),
+  {
+    files: ['**/*.{ts,tsx,mts,cts}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)dist/modules/|^@uttorai/api/',
+              message: 'Use source module indexes or the API package root.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 ];

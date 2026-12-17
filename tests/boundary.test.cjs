@@ -8,8 +8,8 @@ test('company can use identity public exports but not its internals', async () =
   try {
     const source = folder + '/probe.ts';
     const config = require('../.dependency-cruiser.cjs');
-    async function violations(path) {
-      fs.writeFileSync(source, "import '" + path + "'");
+    async function violations(path, prefix = 'import ') {
+      fs.writeFileSync(source, prefix + "'" + path + "'");
       const { output } = await cruise([source], {
         ...config.options,
         validate: true,
@@ -23,6 +23,14 @@ test('company can use identity public exports but not its internals', async () =
       await violations('../../../identity/internal/identity.module'),
       ['public-only-identity'],
     );
+    assert.deepEqual(
+      await violations(
+        '../../../identity/internal/identity.module',
+        'import type {IdentityModule} from ',
+      ),
+      ['public-only-identity'],
+    );
+    assert.deepEqual(await violations('../company.module'), []);
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }
