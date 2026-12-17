@@ -1,0 +1,22 @@
+{
+  "name": "@uttorai/worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch src/main.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nestjs/common": "11",
+    "@nestjs/core": "11",
+    "reflect-metadata": "0.2",
+    "rxjs": "7",
+    "bullmq": "5",
+    "@uttorai/api": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "4"
+  }
+}

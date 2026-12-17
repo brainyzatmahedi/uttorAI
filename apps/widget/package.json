@@ -1,0 +1,18 @@
+{
+  "name": "@uttorai/widget",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "dev": "vite",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "preact": "10"
+  },
+  "devDependencies": {
+    "vite": "7",
+    "@preact/preset-vite": "2"
+  }
+}

@@ -1,0 +1,35 @@
+import { z } from 'zod';
+export const DEFAULT_API_PORT = 3001;
+export const ErrorCode = { Unavailable: 'DEPENDENCY_UNAVAILABLE' } as const;
+export type ErrorCode = (typeof ErrorCode)[keyof typeof ErrorCode];
+export const environment = z
+  .object({
+    API_PORT: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(65535)
+      .default(DEFAULT_API_PORT),
+    DATABASE_URL: z
+      .url({ protocol: /^postgres(ql)?$/ })
+      .default(
+        'postgresql://uttorai:local-development-only@127.0.0.1:5432/uttorai',
+      ),
+    REDIS_URL: z
+      .url({ protocol: /^redis(s)?$/ })
+      .default('redis://127.0.0.1:6379'),
+    SENTRY_ENABLED: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((v) => v === 'true'),
+    SENTRY_DSN: z.union([z.httpUrl(), z.literal('')]).optional(),
+    POSTGRES_USER: z.string().min(1).optional(),
+    POSTGRES_PASSWORD: z.string().min(1).optional(),
+    POSTGRES_DB: z.string().min(1).optional(),
+    MINIO_ROOT_USER: z.string().min(3).optional(),
+    MINIO_ROOT_PASSWORD: z.string().min(8).optional(),
+  })
+  .refine((v) => !v.SENTRY_ENABLED || v.SENTRY_DSN, {
+    message: 'SENTRY_DSN required when enabled',
+  });
+export type Environment = z.infer<typeof environment>;

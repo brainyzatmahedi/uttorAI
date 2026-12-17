@@ -10,37 +10,40 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-uttorai}
       POSTGRES_DB: ${POSTGRES_DB:-uttorai}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
-    ports: ["127.0.0.1:5432:5432"]
+    ports: ['127.0.0.1:5432:5432']
     volumes:
       - pg:/var/lib/postgresql/data
       - ./infra/vector.sql:/docker-entrypoint-initdb.d/vector.sql:ro
     healthcheck:
       <<: *check
-      test: ["CMD-SHELL", 'pg_isready -h localhost -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -h localhost -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"',
+        ]
   redis:
     image: redis:7-alpine
-    ports: ["127.0.0.1:6379:6379"]
+    ports: ['127.0.0.1:6379:6379']
     healthcheck:
       <<: *check
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
   minio:
     image: minio/minio:RELEASE.2025-09-07T16-13-09Z
     command: server /data --console-address ":9001"
-    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    ports: ['127.0.0.1:9000:9000', '127.0.0.1:9001:9001']
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-uttorai}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-local-development-only}
-    volumes: ["objects:/data"]
+    volumes: ['objects:/data']
     healthcheck:
       <<: *check
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ['CMD', 'curl', '-f', 'http://localhost:9000/minio/health/live']
   mailpit:
     image: axllent/mailpit:v1
-    ports: ["127.0.0.1:1025:1025", "127.0.0.1:8025:8025"]
+    ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
     healthcheck:
       <<: *check
-      test: ["CMD", "/mailpit", "readyz"]
+      test: ['CMD', '/mailpit', 'readyz']
 volumes:
   pg:
   objects:
-

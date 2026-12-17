@@ -1,0 +1,25 @@
+{
+  "name": "uttorai",
+  "private": true,
+  "packageManager": "pnpm@9.15.4",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "eslint . && prettier --check . && pnpm boundaries",
+    "boundaries": "depcruise --config .dependency-cruiser.cjs apps packages/shared/src",
+    "typecheck": "turbo run typecheck",
+    "test": "node --test tests/*.test.cjs && turbo run test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "turbo": "2",
+    "typescript": "5.9",
+    "eslint": "9",
+    "typescript-eslint": "8",
+    "prettier": "3",
+    "dependency-cruiser": "17",
+    "vitest": "3",
+    "@types/node": "24",
+    "@types/pg": "8"
+  }
+}
