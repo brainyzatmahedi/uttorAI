@@ -1,6 +1,6 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
-import { env, log, report } from './runtime';
+import { env, log, report, requestContext } from './runtime';
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -17,14 +17,12 @@ async function start() {
     const requestId = randomUUID();
     res.setHeader('x-request-id', requestId);
     res.once('finish', () =>
-      log
-        .child({ requestId })
-        .info(
-          { method: req.method, status: res.statusCode },
-          'Request finished',
-        ),
+      log.info(
+        { requestId, method: req.method, status: res.statusCode },
+        'Request finished',
+      ),
     );
-    next();
+    requestContext.run(requestId, next);
   });
   app.enableShutdownHooks();
   await app.listen(env.API_PORT);

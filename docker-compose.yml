@@ -9,7 +9,8 @@ services:
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-uttorai}
       POSTGRES_DB: ${POSTGRES_DB:-uttorai}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-development-only}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run pnpm env:init}
+      POSTGRES_RUNTIME_PASSWORD: ${POSTGRES_RUNTIME_PASSWORD:?run pnpm env:init}
     ports: ['127.0.0.1:5432:5432']
     volumes:
       - pg:/var/lib/postgresql/data
@@ -33,7 +34,7 @@ services:
     ports: ['127.0.0.1:9000:9000', '127.0.0.1:9001:9001']
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:-uttorai}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-local-development-only}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?run pnpm env:init}
     volumes: ['objects:/data']
     healthcheck:
       <<: *check

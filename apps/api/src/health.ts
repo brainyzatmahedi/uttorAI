@@ -14,6 +14,16 @@ export async function readiness(
   }
   throw new ServiceUnavailableException(ErrorCode.Unavailable);
 }
+export async function checkDatabase(db: {
+  query: (sql: string) => Promise<{ rowCount: number | null }>;
+}) {
+  const result = await db.query(`
+ SELECT 1 FROM pg_roles r JOIN pg_database d ON d.datname=current_database()
+ WHERE r.rolname=current_user AND NOT r.rolsuper AND NOT r.rolbypassrls
+ AND NOT pg_has_role(d.datdba,'MEMBER')
+ `);
+  if (result.rowCount !== 1) throw new Error('Unsafe database role');
+}
 @Controller('health')
 export class HealthController {
   private db = new Pool({
@@ -30,7 +40,7 @@ export class HealthController {
   }
   @Get('ready') ready() {
     return readiness(
-      () => this.db.query('SELECT 1'),
+      () => checkDatabase(this.db),
       () => this.cache.ping(),
     );
   }

@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: Uttor AI health probes
+  version: 0.1.0
+paths:
+  /health/live:
+    get:
+      operationId: liveness
+      summary: Check the API process
+      responses:
+        '200':
+          $ref: '#/components/responses/Healthy'
+  /health/ready:
+    get:
+      operationId: readiness
+      summary: Check PostgreSQL connectivity, role privileges and Redis PING
+      responses:
+        '200':
+          $ref: '#/components/responses/Healthy'
+        '503':
+          description: A dependency is unavailable or the database role is unsafe
+          headers:
+            x-request-id:
+              $ref: '#/components/headers/RequestId'
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [statusCode, message, error]
+                properties:
+                  statusCode: { type: integer, enum: [503] }
+                  message: { type: string, enum: [DEPENDENCY_UNAVAILABLE] }
+                  error: { type: string, example: Service Unavailable }
+components:
+  headers:
+    RequestId:
+      schema: { type: string, format: uuid }
+  responses:
+    Healthy:
+      description: Probe passed
+      headers:
+        x-request-id:
+          $ref: '#/components/headers/RequestId'
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status: { type: string, enum: [ok] }
