@@ -27,3 +27,6 @@ import { NotificationsModule } from './modules/notifications';
   ],
 })
 export class CoreModule {}
+export { workerKey } from './runtime';
+export { withTenant, closeDatabase, type TenantTransaction } from './db/tenant';
+export * from './modules/ops';

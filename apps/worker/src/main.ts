@@ -1,21 +1,19 @@
 import 'reflect-metadata';
-import { CoreModule, log, redis, report } from '@uttorai/api';
+import { CoreModule, closeDatabase, workerKey, report } from '@uttorai/api';
 import { NestFactory } from '@nestjs/core';
-import { Worker } from 'bullmq';
-import { processJob } from './processor';
+import { startDelivery } from './delivery';
+
 async function start() {
+  const key = workerKey();
   const app = await NestFactory.createApplicationContext(CoreModule, {
     logger: false,
     abortOnError: false,
   });
-  const connection = redis(true);
-  const worker = new Worker('bootstrap', processJob, { connection });
-  worker.on('error', (err) => report(err));
-  worker.on('failed', (job, err) => report(err, job?.id));
-  worker.on('ready', () => log.info('Worker ready'));
+  // The foundation consumer records receipt only. Domain handlers get distinct inbox keys.
+  const stop = startDelivery(key, 'foundation', async () => {});
   async function shutdown() {
-    await worker.close();
-    connection.disconnect();
+    await stop();
+    await closeDatabase();
     await app.close();
   }
   process.once('SIGINT', shutdown);

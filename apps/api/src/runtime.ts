@@ -3,10 +3,10 @@ import { resolve } from 'node:path';
 import { config } from 'dotenv';
 import pino from 'pino';
 import * as Sentry from '@sentry/node';
-import { environment } from '@uttorai/shared';
+import { environment, dispatchKey } from '@uttorai/shared';
 import { Redis } from 'ioredis';
 
-const local = {};
+const local: Record<string, string> = {};
 config({
   path: resolve(__dirname, '../../../.env'),
   quiet: true,
@@ -26,6 +26,9 @@ if (!parsed.success) {
   process.exit(1);
 }
 export const env = parsed.data;
+export function workerKey() {
+  return dispatchKey.parse(process.env.DISPATCH_KEY ?? local.DISPATCH_KEY);
+}
 if (env.SENTRY_ENABLED)
   Sentry.init({
     dsn: env.SENTRY_DSN,
