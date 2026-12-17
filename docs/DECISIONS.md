@@ -36,3 +36,19 @@ OpenTelemetry, alerts, production TLS, security hardening and scanning, backup a
 Docker Hub denied the original MinIO pull and Quay returned 401. Use the tested Bitnami legacy MinIO image pinned to its manifest digest for loopback development and ephemeral CI only. It is an older build. Keep production storage on the SRS path to R2 and replace the local image when a maintained distribution is available. The volume uses the writable Bitnami data directory.
 
 On this Windows workstation the original Docker VMM engine stalled. With owner authorization Docker Desktop now uses WSL 2. The four Compose services became healthy. PostgreSQL reported the vector extension and a restricted runtime role. Both health probes returned 200 with matching log IDs and the worker connected. This resolves the local verification gap in entry 003.
+
+## 006 P1 schema and tenant trust boundary
+
+SRS 15 and 16.1 agree with P1. P1 specifies company ownership for companies and service flags. Each of the twelve domains has a PostgreSQL schema. Use reviewed SQL through the Drizzle migrator so roles, forced RLS and the security-definer function are explicit. Database foreign keys enforce company existence. Application modules access each other only via public interfaces. No HTTP routes were added.
+
+The company UUID is the primary key of company.companies. The eight SA-02 services use one row per company and service. A missing or disabled row grants no service. Operations tables use company-scoped keys. The inbox is the sixth tenant table, keyed by company, event and consumer. Audit and inbox writes are append-only for app_user. The Drizzle journal and singleton dispatch-key digest are owner-only platform metadata with no tenant rows.
+
+The runtime role cannot disable RLS, assume the owner role or see tenant rows without context. The parameterized set_config call with local=true has SET LOCAL lifetime. PostgreSQL permits a SQL client to set custom settings. RLS enforces the selected UUID and cannot authenticate that selection. Only trusted backend code may hold database credentials. Never expose arbitrary SQL or derive tenant identity from a request field. Session verification belongs to the authentication phase.
+
+## 007 P1 delivery guarantees
+
+The poller needs to discover work before entering a tenant transaction. A fixed-search-path security-definer function returns at most 100 pending company IDs after checking a high-entropy worker capability. The only app_owner read policy covers unpublished outbox rows. No payloads are returned. The worker locks up to 25 rows per tenant with SKIP LOCKED, enqueues signed ID references and marks them published only after BullMQ accepts them. Payloads remain in PostgreSQL.
+
+Delivery is at least once. Queue IDs reduce duplicate enqueues. A unique inbox claim and the consumer's database writes commit or roll back together. This does not deduplicate external side effects. The P1 foundation consumer records receipt only. Use a distinct consumer name for each future handler. Five attempts with exponential backoff start at one second. Exhausted handler failures leave a dead-letter reference to the retained outbox event. Reprocessing uses the same event and consumer identity. No operator UI or business handlers are included.
+
+The test harness uses a fresh template0 database per run, applies migrations twice and uses a separate random queue. The local cluster administrator creates and removes the test database. The migration role performs DDL and all isolation assertions use app_user. Integration checks run outside Turbo's test cache.
