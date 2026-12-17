@@ -10,10 +10,12 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-uttorai}
       POSTGRES_DB: ${POSTGRES_DB:-uttorai}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run pnpm env:init}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?run pnpm env:init}
       POSTGRES_RUNTIME_PASSWORD: ${POSTGRES_RUNTIME_PASSWORD:?run pnpm env:init}
     ports: ['127.0.0.1:5432:5432']
     volumes:
       - pg:/var/lib/postgresql/data
+      - ./infra/roles.sql:/docker-entrypoint-initdb.d/roles.sql:ro
       - ./infra/vector.sql:/docker-entrypoint-initdb.d/vector.sql:ro
     healthcheck:
       <<: *check

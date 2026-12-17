@@ -8,20 +8,22 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit -p tsconfig.check.json",
     "dev": "tsx watch src/main.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "db:migrate": "tsx src/db/migrate.ts"
   },
   "dependencies": {
     "@nestjs/common": "11",
     "@nestjs/core": "11",
     "@nestjs/platform-express": "11",
-    "reflect-metadata": "0.2",
-    "rxjs": "7",
-    "pg": "8",
-    "ioredis": "5",
-    "pino": "10",
     "@sentry/node": "10",
+    "@uttorai/shared": "workspace:*",
     "dotenv": "17",
-    "@uttorai/shared": "workspace:*"
+    "drizzle-orm": "0.45",
+    "ioredis": "5",
+    "pg": "8",
+    "pino": "10",
+    "reflect-metadata": "0.2",
+    "rxjs": "7"
   },
   "devDependencies": {
     "tsx": "4"

@@ -28,7 +28,8 @@
         "DATABASE_URL",
         "REDIS_URL",
         "SENTRY_DSN",
-        "SENTRY_ENABLED"
+        "SENTRY_ENABLED",
+        "DISPATCH_KEY"
       ]
     }
   },

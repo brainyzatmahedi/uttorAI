@@ -10,7 +10,9 @@
     "boundaries": "depcruise --config .dependency-cruiser.cjs apps packages",
     "typecheck": "turbo run typecheck",
     "test": "node --test tests/*.test.cjs && turbo run test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "db:roles": "node infra/roles.mjs",
+    "db:migrate": "pnpm --filter @uttorai/shared build && pnpm --filter @uttorai/api db:migrate"
   },
   "devDependencies": {
     "turbo": "2",
